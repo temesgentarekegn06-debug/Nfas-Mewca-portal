@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nefas Mewcha Secondary School Portal</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #e09f3e;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; }
+    .header-inner { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand h1 { font-size: 1.15rem; }
+    .brand p { font-size: 0.82rem; opacity: 0.9; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .lang-btn, .admin-btn { border: none; padding: 7px 12px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+    .lang-btn { background: var(--accent); color: #111827; }
+    .admin-btn { background: #ffffff; color: var(--primary-dark); }
+    .admin-btn.logged-in { background: #dcfce7; color: var(--success); }
+    .sync-badge { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; }
+    .sync-badge.cloud { background: #dcfce7; color: var(--success); border-color: #86efac; }
+    nav { background: #fff; border-bottom: 1px solid var(--border); overflow-x: auto; white-space: nowrap; }
+    .nav-inner { max-width: 1080px; margin: 0 auto; display: flex; gap: 6px; padding: 8px 16px; }
+    .tab-btn { border: 1px solid transparent; background: transparent; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--muted); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    main { max-width: 1080px; margin: 0 auto; padding: 18px 16px 36px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .hero { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .stat-card .num { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 0.92rem; background: #fff; }
+    .btn { display: inline-block; margin-top: 12px; background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-meeting { background: #fee2e2; color: var(--danger); }
+    .badge-tutorial { background: #dbeafe; color: var(--primary-dark); }
+    .badge-general { background: #fef3c7; color: #92400e; }
+    .badge-paid { background: #dcfce7; color: var(--success); }
+    .alert { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: #dcfce7; color: var(--success); font-weight: 600; }
+    .item-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    .meta { font-size: 0.82rem; color: var(--muted); margin: 4px 0; }
+    .lock-note { font-size: 0.84rem; color: #92400e; background: #fef3c7; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; }
+    footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1 data-i18n="schoolName">የነፋስ መውጫ ሁለተኛ ደረጃ ት/ቤት</h1>
+        <p data-i18n="schoolSub">Nefas Mewcha Secondary School • Digital Portal</p>
+      </div>
+      <div class="controls">
+        <span id="syncBadge" class="sync-badge">Local Mode</span>
+        <button id="langToggle" class="lang-btn" onclick="toggleLanguage()">English</button>
+        <button id="adminBtn" class="admin-btn" onclick="toggleAdminAuth()">አድሚን ግባ</button>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="tab-btn active" onclick="showTab('home', this)" data-i18n="navHome">መነሻ</button>
+      <button class="tab-btn" onclick="showTab('records', this)" data-i18n="navRecords">መዝገቦች</button>
+      <button class="tab-btn" onclick="showTab('register', this)" data-i18n="navRegister">ምዝገባ</button>
+      <button class="tab-btn" onclick="showTab('penalty', this)" data-i18n="navPenalty">ቅጣት ክፍያ</button>
+      <button class="tab-btn" onclick="showTab('assignments', this)" data-i18n="navAssignments">አሳይመንት</button>
+      <button class="tab-btn" onclick="showTab('notices', this)" data-i18n="navNotices">ማስታወቂያ</button>
+    </div>
+  </nav>
+
+  <main>
+    <section id="home" class="section active">
+      <div class="hero">
+        <h2 data-i18n="heroTitle">እንኳን ወደ ትምህርት ቤቱ ዲጂታል መድረክ በደህና መጡ</h2>
+        <p data-i18n="heroDesc">የተማሪ መዝገብ፣ የመምህራን ግምገማ፣ የኦንላይን ምዝገባ፣ የቅጣት ክፍያ፣ አሳይመንቶች እና ማስታወቂያዎች በአንድ ቦታ።</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="num" id="statStudents">0</div><div data-i18n="statStudents">ተማሪዎች</div></div>
+        <div class="stat-card"><div class="num" id="statTeachers">0</div><div data-i18n="statTeachers">መምህራን</div></div>
+        <div class="stat-card"><div class="num" id="statAssignments">0</div><div data-i18n="statAssignments">አሳይመንቶች</div></div>
+        <div class="stat-card"><div class="num" id="statNotices">0</div><div data-i18n="statNotices">ማስታወቂያዎች</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-i18n="latestNotices">የቅርብ ጊዜ ማስታወቂያዎች</h3>
+          <div id="homeNotices" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="latestAssignments">የቅርብ ጊዜ አሳይመንቶች</h3>
+          <div id="homeAssignments" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="records" class="section">
+      <div class="card">
+        <h3 data-i18n="studentsListTitle">የተማሪዎች ዝርዝር</h3>
+        <div class="grid-2">
+          <input id="studentSearch" oninput="renderStudents()" data-i18n-placeholder="searchStudent" placeholder="በስም ወይም በመታወቂያ ፈልግ..." />
+          <select id="gradeFilter" onchange="renderStudents()">
+            <option value="all" data-i18n="allGrades">ሁሉም ክፍሎች</option>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thId">መታወቂያ</th>
+              <th data-i18n="thName">ስም</th>
+              <th data-i18n="thGrade">ክፍል</th>
+              <th data-i18n="thStream">ዘርፍ</th>
+              <th data-i18n="thPhone">ስልክ</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="teachersListTitle">የመምህራን ግምገማ</h3>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thTeacher">መምህር</th>
+              <th data-i18n="thSubject">ትምህርት</th>
+              <th data-i18n="thEval">ውጤት</th>
+              <th data-i18n="thRating">ደረጃ</th>
+            </tr>
+          </thead>
+          <tbody id="teacherTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="register" class="section">
+      <div class="card">
+        <h3 data-i18n="regTitle">የኦንላይን የተማሪ ምዝገባ</h3>
+        <form onsubmit="submitRegistration(event)">
+          <label data-i18n="lblFullName">ሙሉ ስም</label>
+          <input id="regName" required />
+          <label data-i18n="lblGrade">ክፍል</label>
+          <select id="regGrade" required>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+          <label data-i18n="lblStream">ዘርፍ</label>
+          <select id="regStream" required>
+            <option value="General">General</option>
+            <option value="Natural Science">Natural Science</option>
+            <option value="Social Science">Social Science</option>
+          </select>
+          <label data-i18n="lblPhone">ስልክ ቁጥር</label>
+          <input id="regPhone" required />
+          <label data-i18n="lblPrevSchool">የቀድሞ ት/ቤት (አማራጭ)</label>
+          <input id="regPrev" />
+          <button class="btn" type="submit" data-i18n="btnRegister">መዝግብ</button>
+        </form>
+        <div id="regAlert" class="alert"></div>
+      </div>
+    </section>
+
+    <section id="penalty" class="section">
+      <div class="card">
+        <h3 data-i18n="penTitle">የቅጣት ክፍያ ምዝገባ</h3>
+        <form onsubmit="submitPenalty(event)">
+          <label data-i18n="lblStudentName">የተማሪ ስም</label>
+          <input id="penName" required />
+          <label data-i18n="lblGrade">ክፍል</label>
+          <select id="penGrade" required>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+          <label data-i18n="lblReason">የቅጣት ምክንያት</label>
+          <select id="penReason" onchange="updatePenaltyAmount()">
+            <option value="Late Arrival" data-amount="50">Late Arrival (50 ETB)</option>
+            <option value="Uniform Violation" data-amount="100">Uniform Violation (100 ETB)</option>
+            <option value="Damaged Book" data-amount="250">Damaged Book (250 ETB)</option>
+          </select>
+          <label data-i18n="lblAmount">መጠን (ETB)</label>
+          <input id="penAmount" type="number" value="50" required />
+          <label data-i18n="lblMethod">የክፍያ ዘዴ</label>
+          <select id="penMethod">
+            <option value="Telebirr">Telebirr</option>
+            <option value="CBE Birr">CBE Birr</option>
+            <option value="Cash Office">Cash Office</option>
+          </select>
+          <label data-i18n="lblRef">ማጣቀሻ ቁጥር (Ref)</label>
+          <input id="penRef" required />
+          <button class="btn" type="submit" data-i18n="btnPay">ክፍያ መዝግብ</button>
+        </form>
+        <div id="penAlert" class="alert"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="penHistory">የተመዘገቡ ክፍያዎች</h3>
+        <div id="penaltyList" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section id="assignments" class="section">
+      <div class="card">
+        <h3 data-i18n="asgFormTitle">አዲስ አሳይመንት ልቀቅ</h3>
+        <div class="lock-note" data-i18n="adminLockNote">ማሳሰቢያ፡ አሳይመንት ለመልቀቅ የአድሚን የይለፍ ቃል ያስፈልጋል።</div>
+        <form onsubmit="submitAssignment(event)">
+          <label data-i18n="lblTeacherName">የመምህር ስም</label>
+          <input id="asgTeacher" required />
+          <label data-i18n="lblSubject">ትምህርት</label>
+          <input id="asgSubject" required />
+          <label data-i18n="lblGrade">ክፍል</label>
+          <select id="asgGrade">
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+          <label data-i18n="lblAsgTitle">ርዕስ</label>
+          <input id="asgTitle" required />
+          <label data-i18n="lblDesc">ዝርዝር መግለጫ</label>
+          <textarea id="asgDesc" rows="3" required></textarea>
+          <label data-i18n="lblDue">የማስረከቢያ ቀን</label>
+          <input id="asgDue" type="date" required />
+          <button class="btn" type="submit" data-i18n="btnPostAsg">አሳይመንት ልቀቅ</button>
+        </form>
+        <div id="asgAlert" class="alert"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="asgListTitle">የተለቀቁ አሳይመንቶች</h3>
+        <div id="assignmentList" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section id="notices" class="section">
+      <div class="card">
+        <h3 data-i18n="notFormTitle">አዲስ ማስታወቂያ ለጥፍ</h3>
+        <div class="lock-note" data-i18n="adminLockNote">ማሳሰቢያ፡ ማስታወቂያ ለመለጠፍ የአድሚን የይለፍ ቃል ያስፈልጋል።</div>
+        <form onsubmit="submitNotice(event)">
+          <label data-i18n="lblCategory">ምድብ</label>
+          <select id="notCat">
+            <option value="meeting" data-i18n="catMeeting">ስብሰባ (Meeting)</option>
+            <option value="tutorial" data-i18n="catTutorial">ቱቶሪያል (Tutorial)</option>
+            <option value="general" data-i18n="catGeneral">አጠቃላይ (General)</option>
+          </select>
+          <label data-i18n="lblNotTitle">ርዕስ</label>
+          <input id="notTitle" required />
+          <label data-i18n="lblNotDate">ቀን</label>
+          <input id="notDate" type="date" required />
+          <label data-i18n="lblNotBody">መልእክት</label>
+          <textarea id="notBody" rows="3" required></textarea>
+          <button class="btn" type="submit" data-i18n="btnPostNotice">ማስታወቂያ ለጥፍ</button>
+        </form>
+        <div id="notAlert" class="alert"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="notListTitle">ሁሉም ማስታወቂያዎች</h3>
+        <div id="noticeList" style="margin-top:10px"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Nefas Mewcha Secondary School Portal • Firebase Firestore Sync Ready</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_PASS = "nm2026";
+    let isAdmin = false;
+
+    const "apikey"messagingsenderid"24895360389""// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCViJB4tTtC6WttfUzLLZKruaVLg9BfiIs",
+  authDomain: "nfas-mewca-secondary-school.firebaseapp.com",
+  projectId: "nfas-mewca-secondary-school",
+  storageBucket: "nfas-mewca-secondary-school.firebasestorage.app",
+  messagingSenderId: "24895360389",
+  appId: "1:24895360389:web:e44fd58380ec67007d88ec",
+  measurementId: "G-6KNNWR21KX"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);"firebaseConfig = {
+      apiKey: "AIzaSyCViJB4tTtC6WttfUzLLZKruaVLg9BfiIs",
+      authDomain: "nfas-mewca-secondary-sch-9fc5a.firebaseapp.com",
+      projectId: "nfas-mewca-secondary-sch-9fc5a",
+      storageBucket: "nfas-mewca-secondary-sch-9fc5a.appspot.com",
+      messagingSenderId: "24895360389",
+      appId: "1:24895360389:web:e44fd58380ec67007d88ec"
+    };
+
+    let db = null;
+    const badge = document.getElementById("syncBadge");
+    try {
+      if (!firebaseConfig.apiKey.startsWith("REPLACE_")) {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        badge.textContent = "Cloud Sync ON";
+        badge.classList.add("cloud");
+      }
+    } catch (err) {
+      console.warn("Firebase init fallback to local mode:", err);
+    }
+
+    const translations = {
+      am: {
+        schoolName: "የነፋስ መውጫ ሁለተኛ ደረጃ ት/ቤት",
+        schoolSub: "Nefas Mewcha Secondary School • Digital Portal",
+        navHome: "መነሻ", navRecords: "መዝገቦች", navRegister: "ምዝገባ",
+        navPenalty: "ቅጣት ክፍያ", navAssignments: "አሳይመንት", navNotices: "ማስታወቂያ",
+        heroTitle: "እንኳን ወደ ትምህርት ቤቱ ዲጂታል መድረክ በደህና መጡ",
+        heroDesc: "የተማሪ መዝገብ፣ የመምህራን ግምገማ፣ የኦንላይን ምዝገባ፣ የቅጣት ክፍያ፣ አሳይመንቶች እና ማስታወቂያዎች በአንድ ቦታ።",
+        statStudents: "ተማሪዎች", statTeachers: "መምህራን", statAssignments: "አሳይመንቶች", statNotices: "ማስታወቂያዎች",
+        latestNotices: "የቅርብ ጊዜ ማስታወቂያዎች", latestAssignments: "የቅርብ ጊዜ አሳይመንቶች",
+        studentsListTitle: "የተማሪዎች ዝርዝር", searchStudent: "በስም ወይም በመታወቂያ ፈልግ...", allGrades: "ሁሉም ክፍሎች",
+        thId: "መታወቂያ", thName: "ስም", thGrade: "ክፍል", thStream: "ዘርፍ", thPhone: "ስልክ",
+        teachersListTitle: "የመምህራን ግምገማ", thTeacher: "መምህር", thSubject: "ትምህርት", thEval: "ውጤት", thRating: "ደረጃ",
+        regTitle: "የኦንላይን የተማሪ ምዝገባ", lblFullName: "ሙሉ ስም", lblGrade: "ክፍል", lblStream: "ዘርፍ",
+        lblPhone: "ስልክ ቁጥር", lblPrevSchool: "የቀድሞ ት/ቤት (አማራጭ)", btnRegister: "መዝግብ",
+        penTitle: "የቅጣት ክፍያ ምዝገባ", lblStudentName: "የተማሪ ስም", lblReason: "የቅጣት ምክንያት",
+        lblAmount: "መጠን (ETB)", lblMethod: "የክፍያ ዘዴ", lblRef: "ማጣቀሻ ቁጥር (Ref)", btnPay: "ክፍያ መዝግብ", penHistory: "የተመዘገቡ ክፍያዎች",
+        asgFormTitle: "አዲስ አሳይመንት ልቀቅ", adminLockNote: "ማሳሰቢያ፡ አሳይመንት ለመልቀቅ የአድሚን የይለፍ ቃል ያስፈልጋል።",
+        lblTeacherName: "የመምህር ስም", lblSubject: "ትምህርት", lblAsgTitle: "ርዕስ", lblDesc: "ዝርዝር መግለጫ",
+        lblDue: "የማስረከቢያ ቀን", btnPostAsg: "አሳይመንት ልቀቅ", asgListTitle: "የተለቀቁ አሳይመንቶች",
+        notFormTitle: "አዲስ ማስታወቂያ ለጥፍ", lblCategory: "ምድብ", catMeeting: "ስብሰባ (Meeting)",
+        catTutorial: "ቱቶሪያል (Tutorial)", catGeneral: "አጠቃላይ (General)", lblNotTitle: "ርዕስ",
+        lblNotDate: "ቀን", lblNotBody: "መልእክት", btnPostNotice: "ማስታወቂያ ለጥፍ", notListTitle: "ሁሉም ማስታወቂያዎች"
+      },
+      en: {
+        schoolName: "Nefas Mewcha Secondary School",
+        schoolSub: "Digital School Portal • Amharic & English",
+        navHome: "Home", navRecords: "Records", navRegister: "Register",
+        navPenalty: "Penalty Pay", navAssignments: "Assignments", navNotices: "Notices",
+        heroTitle: "Welcome to Nefas Mewcha Secondary School Portal",
+        heroDesc: "Student records, teacher evaluation, online registration, penalty payments, assignments, and announcements.",
+        statStudents: "Students", statTeachers: "Teachers", statAssignments: "Assignments", statNotices: "Notices",
+        latestNotices: "Latest Notices", latestAssignments: "Latest Assignments",
+        studentsListTitle: "Students Directory", searchStudent: "Search by name or ID...", allGrades: "All Grades",
+        thId: "ID", thName: "Name", thGrade: "Grade", thStream: "Stream", thPhone: "Phone",
+        teachersListTitle: "Teacher Evaluation", thTeacher: "Teacher", thSubject: "Subject", thEval: "Score", thRating: "Rating",
+        regTitle: "Online Student Registration", lblFullName: "Full Name", lblGrade: "Grade", lblStream: "Stream",
+        lblPhone: "Phone Number", lblPrevSchool: "Previous School (Optional)", btnRegister: "Register",
+        penTitle: "Penalty Payment Entry", lblStudentName: "Student Name", lblReason: "Reason",
+        lblAmount: "Amount (ETB)", lblMethod: "Payment Method", lblRef: "Reference No.", btnPay: "Record Payment", penHistory: "Recorded Payments",
+        asgFormTitle: "Publish New Assignment", adminLockNote: "Note: Admin password is required to publish assignments.",
+        lblTeacherName: "Teacher Name", lblSubject: "Subject", lblAsgTitle: "Title", lblDesc: "Description",
+        lblDue: "Due Date", btnPostAsg: "Publish Assignment", asgListTitle: "Published Assignments",
+        notFormTitle: "Post New Notice", lblCategory: "Category", catMeeting: "Meeting",
+        catTutorial: "Tutorial", catGeneral: "General", lblNotTitle: "Title",
+        lblNotDate: "Date", lblNotBody: "Message", btnPostNotice: "Post Notice", notListTitle: "All Notices"
+      }
+    };
+
+    let currentLang = "am";
+
+    const defaultStudents = [
+      { id: "NM-2026-001", name: "አበበ ከበደ (Abebe Kebede)", grade: "9", stream: "General", phone: "0911223344" },
+      { id: "NM-2026-002", name: "ትዕግስት ታደሰ (Tigist Tadesse)", grade: "10", stream: "General", phone: "0922334455" },
+      { id: "NM-2026-003", name: "ዳዊት አለሙ (Dawit Alemu)", grade: "11", stream: "Natural Science", phone: "0933445566" },
+      { id: "NM-2026-004", name: "ሰላማዊት ጌታቸው (Selamawit Getachew)", grade: "12", stream: "Social Science", phone: "0944556677" }
+    ];
+
+    const defaultTeachers = [
+      { name: "መምህር ገብረመድህን አስፋው", subject: "Mathematics", score: 94, rating: "Excellent" },
+      { name: "መምህርት አልማዝ ሞላ", subject: "English", score: 91, rating: "Excellent" },
+      { name: "መምህር ዮሐንስ ተስፋዬ", subject: "Physics", score: 87, rating: "Very Good" },
+      { name: "መምህርት ፍቅርተ ኃይሉ", subject: "Chemistry", score: 89, rating: "Very Good" }
+    ];
+
+    const defaultAssignments = [
+      { teacher: "መምህር ገብረመድህን አስፋው", subject: "Mathematics", grade: "9", title: "Set Theory Exercise", desc: "Complete textbook review questions 1–10 on page 24.", due: "2026-12-28" },
+      { teacher: "መምህር ዮሐንስ ተስፋዬ", subject: "Physics", grade: "10", title: "Motion in 2D Lab Report", desc: "Submit the graph and calculation table.", due: "2026-12-30" }
+    ];
+
+    const defaultNotices = [
+      { category: "meeting", title: "የወላጆችና መምህራን ስብሰባ", date: "2026-12-25", body: "በመጪው ሐሙስ ከጠዋቱ 3፡00 ሰዓት በትምህርት ቤቱ አዳራሽ ይካሄዳል።" },
+      { category: "tutorial", title: "የ9ኛ እና 12ኛ ክፍል ቱቶሪያል", date: "2026-12-27", body: "ቅዳሜ ከጠዋቱ 2፡30 ጀምሮ የሂሳብ እና የፊዚክስ ቱቶሪያል ይሰጣል።" }
+    ];
+
+    const loadData = (key, fallback) => JSON.parse(localStorage.getItem(key) || "null") || fallback;
+    const saveData = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+    let students = loadData("nm_students", defaultStudents);
+    let teachers = loadData("nm_teachers", defaultTeachers);
+    let penalties = loadData("nm_penalties", []);
+    let assignments = loadData("nm_assignments", defaultAssignments);
+    let notices = loadData("nm_notices", defaultNotices);
+
+    function updateAdminButton() {
+      const btn = document.getElementById("adminBtn");
+      if (isAdmin) {
+        btn.textContent = currentLang === "am" ? "አድሚን (ውጣ)" : "Admin (Logout)";
+        btn.classList.add("logged-in");
+      } else {
+        btn.textContent = currentLang === "am" ? "አድሚን ግባ" : "Admin Login";
+        btn.classList.remove("logged-in");
+      }
+    }
+
+    function checkAdminLogin() {
+      if (isAdmin) return true;
+      const pass = prompt(
+        currentLang === "am"
+          ? "ይህንን ተግባር ለመፈጸም የአድሚን የይለፍ ቃል ያስገቡ:"
+          : "Enter Admin Password to perform this action:"
+      );
+      if (pass === ADMIN_PASS) {
+        isAdmin = true;
+        updateAdminButton();
+        alert(currentLang === "am" ? "በተሳካ ሁኔታ ገብተዋል!" : "Admin login successful!");
+        return true;
+      } else if (pass !== null) {
+        alert(currentLang === "am" ? "የተሳሳተ የይለፍ ቃል!" : "Incorrect password!");
+      }
+      return false;
+    }
+
+    function showAlert(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 4000);
+    }
+
+    function renderStats() {
+      document.getElementById("statStudents").textContent = students.length;
+      document.getElementById("statTeachers").textContent = teachers.length;
+      document.getElementById("statAssignments").textContent = assignments.length;
+      document.getElementById("statNotices").textContent = notices.length;
+    }
+
+    window.renderStudents = function () {
+      const q = document.getElementById("studentSearch").value.toLowerCase();
+      const g = document.getElementById("gradeFilter").value;
+      const filtered = students.filter(s => {
+        const matchQ = (s.name || "").toLowerCase().includes(q) || (s.id || "").toLowerCase().includes(q);
+        const matchG = g === "all" || s.grade === g;
+        return matchQ && matchG;
+      });
+      document.getElementById("studentTableBody").innerHTML = filtered.map(s => `
+        <tr>
+          <td><strong>${s.id}</strong></td>
+          <td>${s.name}</td>
+          <td>Grade ${s.grade}</td>
+          <td>${s.stream}</td>
+          <td>${s.phone}</td>
+        </tr>
+      `).join("");
+    };
+
+    function renderTeachers() {
+      document.getElementById("teacherTableBody").innerHTML = teachers.map(t => `
+        <tr>
+          <td><strong>${t.name}</strong></td>
+          <td>${t.subject}</td>
+          <td>${t.score} / 100</td>
+          <td><span class="badge badge-tutorial">${t.rating}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderPenalties() {
+      const el = document.getElementById("penaltyList");
+      if (!penalties.length) {
+        el.innerHTML = `<p style="color:#64748b">${currentLang === "am" ? "እስካሁን የተመዘገበ የቅጣት ክፍያ የለም።" : "No penalty payments recorded yet."}</p>`;
+        return;
+      }
+      el.innerHTML = penalties.map(p => `
+        <div class="item-card">
+          <h4>${p.name} (Grade ${p.grade})</h4>
+          <div class="meta">${p.reason} • ${p.method} • Ref: ${p.ref}</div>
+          <span class="badge badge-paid">${p.amount} ETB - Paid</span>
+        </div>
+      `).join("");
+    }
+
+    function renderAssignments() {
+      document.getElementById("assignmentList").innerHTML = assignments.map(a => `
+        <div class="item-card">
+          <h4>${a.title} <small style="color:#0f4c81">(Grade ${a.grade})</small></h4>
+          <div class="meta">${a.subject} • ${a.teacher} • Due: ${a.due}</div>
+          <p>${a.desc}</p>
+        </div>
+      `).join("");
+      document.getElementById("homeAssignments").innerHTML = assignments.slice(0, 2).map(a => `
+        <div class="item-card">
+          <h4>${a.title}</h4>
+          <div class="meta">${a.subject} (Grade ${a.grade}) • Due: ${a.due}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderNotices() {
+      const badgeClass = c => c === "meeting" ? "badge-meeting" : c === "tutorial" ? "badge-tutorial" : "badge-general";
+      document.getElementById("noticeList").innerHTML = notices.map(n => `
+        <div class="item-card">
+          <span class="badge ${badgeClass(n.category)}">${n.category.toUpperCase()}</span>
+          <h4 style="margin-top:6px">${n.title}</h4>
+          <div class="meta">${n.date}</div>
+          <p>${n.body}</p>
+        </div>
+      `).join("");
+      document.getElementById("homeNotices").innerHTML = notices.slice(0, 2).map(n => `
+        <div class="item-card">
+          <span class="badge ${badgeClass(n.category)}">${n.category.toUpperCase()}</span>
+          <h4 style="margin-top:6px">${n.title}</h4>
+          <div class="meta">${n.date}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      updateAdminButton();
+      renderStats();
+      window.renderStudents();
+      renderTeachers();
+      renderPenalties();
+      renderAssignments();
+      renderNotices();
+    }
+
+    if (db) {
+      onSnapshot(query(collection(db, "students"), orderBy("createdAt", "desc")), (snap) => {
+        if (!snap.empty) {
+          students = snap.docs.map(d => d.data());
+          renderStats();
+          window.renderStudents();
+        }
+      });
+      onSnapshot(query(collection(db, "penalties"), orderBy("createdAt", "desc")), (snap) => {
+        penalties = snap.docs.map(d => d.data());
+        renderPenalties();
+      });
+      onSnapshot(query(collection(db, "assignments"), orderBy("createdAt", "desc")), (snap) => {
+        if (!snap.empty) {
+          assignments = snap.docs.map(d => d.data());
+          renderStats();
+          renderAssignments();
+        }
+      });
+      onSnapshot(query(collection(db, "notices"), orderBy("createdAt", "desc")), (snap) => {
+        if (!snap.empty) {
+          notices = snap.docs.map(d => d.data());
+          renderStats();
+          renderNotices();
+        }
+      });
+    }
+
+    window.showTab = function (id, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    };
+
+    window.toggleAdminAuth = function () {
+      if (isAdmin) {
+        isAdmin = false;
+        updateAdminButton();
+        alert(currentLang === "am" ? "ከአድሚን ወጥተዋል።" : "Logged out from admin.");
+        return;
+      }
+      checkAdminLogin();
+    };
+
+    window.toggleLanguage = function () {
+      currentLang = currentLang === "am" ? "en" : "am";
+      document.getElementById("langToggle").textContent = currentLang === "am" ? "English" : "አማርኛ";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (translations[currentLang][k]) el.textContent = translations[currentLang][k];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const k = el.getAttribute("data-i18n-placeholder");
+        if (translations[currentLang][k]) el.placeholder = translations[currentLang][k];
+      });
+      updateAdminButton();
+    };
+
+    window.updatePenaltyAmount = function () {
+      const sel = document.getElementById("penReason");
+      document.getElementById("penAmount").value = sel.options[sel.selectedIndex].getAttribute("data-amount");
+    };
+
+    window.submitRegistration = async function (e) {
+      e.preventDefault();
+      const newId = "NM-2026-" + String(students.length + 1).padStart(3, "0");
+      const rec = {
+        id: newId,
+        name: document.getElementById("regName").value,
+        grade: document.getElementById("regGrade").value,
+        stream: document.getElementById("regStream").value,
+        phone: document.getElementById("regPhone").value,
+        createdAt: Date.now()
+      };
+      if (db) {
+        await addDoc(collection(db, "students"), rec);
+      } else {
+        students.unshift(rec);
+        saveData("nm_students", students);
+        window.renderStudents();
+        renderStats();
+      }
+      e.target.reset();
+      showAlert("regAlert", currentLang === "am"
+        ? `ምዝገባዎ በተሳካ ሁኔታ ተጠናቋል! የተማሪ መታወቂያ ቁጥርዎ: ${newId}`
+        : `Registration successful! Your Student ID is: ${newId}`);
+    };
+
+    window.submitPenalty = async function (e) {
+      e.preventDefault();
+      const rec = {
+        name: document.getElementById("penName").value,
+        grade: document.getElementById("penGrade").value,
+        reason: document.getElementById("penReason").value,
+        amount: document.getElementById("penAmount").value,
+        method: document.getElementById("penMethod").value,
+        ref: document.getElementById("penRef").value,
+        createdAt: Date.now()
+      };
+      if (db) {
+        await addDoc(collection(db, "penalties"), rec);
+      } else {
+        penalties.unshift(rec);
+        saveData("nm_penalties", penalties);
+        renderPenalties();
+      }
+      e.target.reset();
+      showAlert("penAlert", currentLang === "am" ? "የቅጣት ክፍያው በተሳካ ሁኔታ ተመዝግቧል!" : "Penalty payment recorded successfully!");
+    };
+
+    window.submitAssignment = async function (e) {
+      e.preventDefault();
+      if (!checkAdminLogin()) return;
+      const rec = {
+        teacher: document.getElementById("asgTeacher").value,
+        subject: document.getElementById("asgSubject").value,
+        grade: document.getElementById("asgGrade").value,
+        title: document.getElementById("asgTitle").value,
+        desc: document.getElementById("asgDesc").value,
+        due: document.getElementById("asgDue").value,
+        createdAt: Date.now()
+      };
+      if (db) {
+        await addDoc(collection(db, "assignments"), rec);
+      } else {
+        assignments.unshift(rec);
+        saveData("nm_assignments", assignments);
+        renderAssignments();
+        renderStats();
+      }
+      e.target.reset();
+      showAlert("asgAlert", currentLang === "am" ? "አሳይመንቱ በተሳካ ሁኔታ ተለቋል!" : "Assignment published successfully!");
+    };
+
+    window.submitNotice = async function (e) {
+      e.preventDefault();
+      if (!checkAdminLogin()) return;
+      const rec = {
+        category: document.getElementById("notCat").value,
+        title: document.getElementById("notTitle").value,
+        date: document.getElementById("notDate").value,
+        body: document.getElementById("notBody").value,
+        createdAt: Date.now()
+      };
+      if (db) {
+        await addDoc(collection(db, "notices"), rec);
+      } else {
+        notices.unshift(rec);
+        saveData("nm_notices", notices);
+        renderNotices();
+        renderStats();
+      }
+      e.target.reset();
+      showAlert("notAlert", currentLang === "am" ? "ማስታወቂያው በተሳካ ሁኔታ ተለጥፏል!" : "Announcement posted successfully!");
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nefas Mewcha Secondary School Portal</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #e09f3e;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; }
+    .header-inner { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand h1 { font-size: 1.15rem; }
+    .brand p { font-size: 0.82rem; opacity: 0.9; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .lang-btn, .admin-btn { border: none; padding: 7px 12px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+    .lang-btn { background: var(--accent); color: #111827; }
+    .admin-btn { background: #ffffff; color: var(--primary-dark); }
+    .admin-btn.logged-in { background: #dcfce7; color: var(--success); }
+    .sync-badge { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; }
+    .sync-badge.cloud { background: #dcfce7; color: var(--success); border-color: #86efac; }
+    nav { background: #fff; border-bottom: 1px solid var(--border); overflow-x: auto; white-space: nowrap; }
+    .nav-inner { max-width: 1080px; margin: 0 auto; display: flex; gap: 6px; padding: 8px 16px; }
+    .tab-btn { border: 1px solid transparent; background: transparent; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--muted); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    main { max-width: 1080px; margin: 0 auto; padding: 18px 16px 36px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .hero { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .stat-card .num { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 0.92rem; background: #fff; }
+    .btn { display: inline-block; margin-top: 12px; background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-meeting { background: #fee2e2; color: var(--danger); }
+    .badge-tutorial { background: #dbeafe; color: var(--primary-dark); }
+    .badge-general { background: #fef3c7; color: #92400e; }
+    .badge-paid { background: #dcfce7; color: var(--success); }
+    .alert { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: #dcfce7; color: var(--success); font-weight: 600; }
+    .item-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    .meta { font-size: 0.82rem; color: var(--muted); margin: 4px 0; }
+    .lock-note { font-size: 0.84rem; color: #92400e; background: #fef3c7; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; }
+    footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1 data-i18n="schoolName">የነፋስ መውጫ ሁለተኛ ደረጃ ት/ቤት</h1>
+        <p data-i18n="schoolSub">Nefas Mewcha Secondary School • Digital Portal</p>
+      </div>
+      <div class="controls">
+        <span id="syncBadge" class="sync-badge">Local Mode</span>
+        <button id="langToggle" class="lang-btn" onclick="toggleLanguage()">English</button>
+        <button id="adminBtn" class="admin-btn" onclick="toggleAdminAuth()">አድሚን ግባ</button>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="tab-btn active" onclick="showTab('home', this)" data-i18n="navHome">መነሻ</button>
+      <button class="tab-btn" onclick="showTab('records', this)" data-i18n="navRecords">መዝገቦች</button>
+      <button class="tab-btn" onclick="showTab('register', this)" data-i18n="navRegister">ምዝገባ</button>
+      <button class="tab-btn" onclick="showTab('penalty', this)" data-i18n="navPenalty">ቅጣት ክፍያ</button>
+      <button class="tab-btn" onclick="showTab('assignments', this)" data-i18n="navAssignments">አሳይመንት</button>
+      <button class="tab-btn" onclick="showTab('notices', this)" data-i18n="navNotices">ማስታወቂያ</button>
+    </div>
+  </nav>
+
+  <main>
+    <section id="home" class="section active">
+      <div class="hero">
+        <h2 data-i18n="heroTitle">እንኳን ወደ ትምህርት ቤቱ ዲጂታል መድረክ በደህና መጡ</h2>
+        <p data-i18n="heroDesc">የተማሪ መዝገብ፣ የመምህራን ግምገማ፣ የኦንላይን ምዝገባ፣ የቅጣት ክፍያ፣ አሳይመንቶች እና ማስታወቂያዎች በአንድ ቦታ።</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="num" id="statStudents">0</div><div data-i18n="statStudents">ተማሪዎች</div></div>
+        <div class="stat-card"><div class="num" id="statTeachers">0</div><div data-i18n="statTeachers">መምህራን</div></div>
+        <div class="stat-card"><div class="num" id="statAssignments">0</div><div data-i18n="statAssignments">አሳይመንቶች</div></div>
+        <div class="stat-card"><div class="num" id="statNotices">0</div><div data-i18n="statNotices">ማስታወቂያዎች</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-i18n="latestNotices">የቅርብ ጊዜ ማስታወቂያዎች</h3>
+          <div id="homeNotices" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="latestAssignments">የቅርብ ጊዜ አሳይመንቶች</h3>
+          <div id="homeAssignments" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="records" class="section">
+      <div class="card">
+        <h3 data-i18n="studentsListTitle">የተማሪዎች ዝርዝር</h3>
+        <div class="grid-2">
+          <input id="studentSearch" oninput="renderStudents()" data-i18n-placeholder="searchStudent" placeholder="በስም ወይም በመታወቂያ ፈልግ..." />
+          <select id="gradeFilter" onchange="renderStudents()">
+            <option value="all" data-i18n="allGrades">ሁሉም ክፍሎች</option>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thId">መታወቂያ</th>
+              <th data-i18n="thName">ስም</th>
+              <th data-i18n="thGrade">ክፍል</th>
+              <th data-i18n="thStream">ዘርፍ</th>
+              <th data-i18n="thPhone">ስልክ</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="teachersListTitle">የመምህራን ግምገማ</h3>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thTeacher">መምህር</th>
+              <th data-i18n="thSubject">ትምህርት</th>
+              <th data-i18n="thEval">ውጤት</th>
+              <th data-i18n="thRating">ደረጃ</th>
+            </tr>
+          </thead>
+          <tbody id="teacherTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="register" class="section">
+      <div class="card">
+        <h3 data-i18n="regTitle">የኦንላይን የተማሪ ምዝገባ</h3>
+        <form onsubmit="submitRegistration(event)">
+          <label data-i18n="lblFullName">ሙሉ ስም</label>
+          <input id="regName" required />
+          <label data-i18n="lblGrade">ክፍል</label>
+          <select id="regGrade" required>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+          <label data-i18n="lblStream">ዘርፍ</label>
+          <select id="regStream" required>
+            <option value="General">General</option>
+            <option value="Natural Science">Natural Science</option>
+            <option value="Social Science">Social Science</option>
+          </select>
+          <label data-i18n="lblPhone">ስልክ ቁጥር</label>
+          <input id="regPhone" required />
+          <label data-i18n="lblPrevSchool">የቀድሞ ት/ቤት (አማራጭ)</label>
+          <input id="regPrev" />
+          <button class="btn" type="submit" data-i18n="btnRegister">መዝግብ</button>
+        </form>
+        <div id="regAlert" class="alert"></div>
+      </div>
+    </section>
+
+    <section id="penalty" class="section">
+      <div class="card">
+        <h3 data-i18n="penTitle">የቅጣት ክፍያ ምዝገባ</h3>
+        <form onsubmit="submitPenalty(event)">
+          <label data-i18n="lblStudentName">የተማሪ ስም</label>
+          <input id="penName" required />
+          <label data-i18n="lblGrade">ክፍል</label>
+          <select id="penGrade" required>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+          <label data-i18n="lblReason">የቅጣት ምክንያት</label>
+          <select id="penReason" onchange="updatePenaltyAmount()">
+            <option value="Late Arrival" data-amount="50">Late Arrival (50 ETB)</option>
+            <option value="Uniform Violation" data-amount="100">Uniform Violation (100 ETB)</option>
+            <option value="Damaged Book" data-amount="250">Damaged Book (250 ETB)</option>
+          </select>
+          <label data-i18n="lblAmount">መጠን (ETB)</label>
+          <input id="penAmount" type="number" value="50" required />
+          <label data-i18n="lblMethod">የክፍያ ዘዴ</label>
+          <select id="penMethod">
+            <option value="Telebirr">Telebirr</option>
+            <option value="CBE Birr">CBE Birr</option>
+            <option value="Cash Office">Cash Office</option>
+          </select>
+          <label data-i18n="lblRef">ማጣቀሻ ቁጥር (Ref)</label>
+          <input id="penRef" required />
+          <button class="btn" type="submit" data-i18n="btnPay">ክፍያ መዝግብ</button>
+        </form>
+        <div id="penAlert" class="alert"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="penHistory">የተመዘገቡ ክፍያዎች</h3>
+        <div id="penaltyList" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section id="assignments" class="section">
+      <div class="card">
+        <h3 data-i18n="asgFormTitle">አዲስ አሳይመንት ልቀቅ</h3>
+        <div class="lock-note" data-i18n="adminLockNote">ማሳሰቢያ፡ አሳይመንት ለመልቀቅ የአድሚን የይለፍ ቃል ያስፈልጋል።</div>
+        <form onsubmit="submitAssignment(event)">
+          <label data-i18n="lblTeacherName">የመምህር ስም</label>
+          <input id="asgTeacher" required />
+          <label data-i18n="lblSubject">ትምህርት</label>
+          <input id="asgSubject" required />
+          <label data-i18n="lblGrade">ክፍል</label>
+          <select id="asgGrade">
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+          <label data-i18n="lblAsgTitle">ርዕስ</label>
+          <input id="asgTitle" required />
+          <label data-i18n="lblDesc">ዝርዝር መግለጫ</label>
+          <textarea id="asgDesc" rows="3" required></textarea>
+          <label data-i18n="lblDue">የማስረከቢያ ቀን</label>
+          <input id="asgDue" type="date" required />
+          <button class="btn" type="submit" data-i18n="btnPostAsg">አሳይመንት ልቀቅ</button>
+        </form>
+        <div id="asgAlert" class="alert"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="asgListTitle">የተለቀቁ አሳይመንቶች</h3>
+        <div id="assignmentList" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section id="notices" class="section">
+      <div class="card">
+        <h3 data-i18n="notFormTitle">አዲስ ማስታወቂያ ለጥፍ</h3>
+        <div class="lock-note" data-i18n="adminLockNote">ማሳሰቢያ፡ ማስታወቂያ ለመለጠፍ የአድሚን የይለፍ ቃል ያስፈልጋል።</div>
+        <form onsubmit="submitNotice(event)">
+          <label data-i18n="lblCategory">ምድብ</label>
+          <select id="notCat">
+            <option value="meeting" data-i18n="catMeeting">ስብሰባ (Meeting)</option>
+            <option value="tutorial" data-i18n="catTutorial">ቱቶሪያል (Tutorial)</option>
+            <option value="general" data-i18n="catGeneral">አጠቃላይ (General)</option>
+          </select>
+          <label data-i18n="lblNotTitle">ርዕስ</label>
+          <input id="notTitle" required />
+          <label data-i18n="lblNotDate">ቀን</label>
+          <input id="notDate" type="date" required />
+          <label data-i18n="lblNotBody">መልእክት</label>
+          <textarea id="notBody" rows="3" required></textarea>
+          <button class="btn" type="submit" data-i18n="btnPostNotice">ማስታወቂያ ለጥፍ</button>
+        </form>
+        <div id="notAlert" class="alert"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="notListTitle">ሁሉም ማስታወቂያዎች</h3>
+        <div id="noticeList" style="margin-top:10px"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Nefas Mewcha Secondary School Portal • Firebase Firestore Sync Ready</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_PASS = "nm2026";
+    let isAdmin = false;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCViJB4tTtC6WttfUzLLZKruaVLg9BfiIs",
+      authDomain: "nfas-mewca-secondary-sch-9fc5a.firebaseapp.com",
+      projectId: "nfas-mewca-secondary-sch-9fc5a",
+      storageBucket: "nfas-mewca-secondary-sch-9fc5a.appspot.com",
+      messagingSenderId: "24895360389",
+      appId: "1:24895360389:web:e44fd58380ec67007d88ec"
+    };
+
+    let db = null;
+    const badge = document.getElementById("syncBadge");
+    try {
+      if (!firebaseConfig.apiKey.startsWith("REPLACE_")) {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        badge.textContent = "Cloud Sync ON";
+        badge.classList.add("cloud");
+      }
+    } catch (err) {
+      console.warn("Firebase init fallback to local mode:", err);
+    }
+
+    const translations = {
+      am: {
+        schoolName: "የነፋስ መውጫ ሁለተኛ ደረጃ ት/ቤት",
+        schoolSub: "Nefas Mewcha Secondary School • Digital Portal",
+        navHome: "መነሻ", navRecords: "መዝገቦች", navRegister: "ምዝገባ",
+        navPenalty: "ቅጣት ክፍያ", navAssignments: "አሳይመንት", navNotices: "ማስታወቂያ",
+        heroTitle: "እንኳን ወደ ትምህርት ቤቱ ዲጂታል መድረክ በደህና መጡ",
+        heroDesc: "የተማሪ መዝገብ፣ የመምህራን ግምገማ፣ የኦንላይን ምዝገባ፣ የቅጣት ክፍያ፣ አሳይመንቶች እና ማስታወቂያዎች በአንድ ቦታ።",
+        statStudents: "ተማሪዎች", statTeachers: "መምህራን", statAssignments: "አሳይመንቶች", statNotices: "ማስታወቂያዎች",
+        latestNotices: "የቅርብ ጊዜ ማስታወቂያዎች", latestAssignments: "የቅርብ ጊዜ አሳይመንቶች",
+        studentsListTitle: "የተማሪዎች ዝርዝር", searchStudent: "በስም ወይም በመታወቂያ ፈልግ...", allGrades: "ሁሉም ክፍሎች",
+        thId: "መታወቂያ", thName: "ስም", thGrade: "ክፍል", thStream: "ዘርፍ", thPhone: "ስልክ",
+        teachersListTitle: "የመምህራን ግምገማ", thTeacher: "መምህር", thSubject: "ትምህርት", thEval: "ውጤት", thRating: "ደረጃ",
+        regTitle: "የኦንላይን የተማሪ ምዝገባ", lblFullName: "ሙሉ ስም", lblGrade: "ክፍል", lblStream: "ዘርፍ",
+        lblPhone: "ስልክ ቁጥር", lblPrevSchool: "የቀድሞ ት/ቤት (አማራጭ)", btnRegister: "መዝግብ",
+        penTitle: "የቅጣት ክፍያ ምዝገባ", lblStudentName: "የተማሪ ስም", lblReason: "የቅጣት ምክንያት",
+        lblAmount: "መጠን (ETB)", lblMethod: "የክፍያ ዘዴ", lblRef: "ማጣቀሻ ቁጥር (Ref)", btnPay: "ክፍያ መዝግብ", penHistory: "የተመዘገቡ ክፍያዎች",
+        asgFormTitle: "አዲስ አሳይመንት ልቀቅ", adminLockNote: "ማሳሰቢያ፡ አሳይመንት ለመልቀቅ የአድሚን የይለፍ ቃል ያስፈልጋል።",
+        lblTeacherName: "የመምህር ስም", lblSubject: "ትምህርት", lblAsgTitle: "ርዕስ", lblDesc: "ዝርዝር መግለጫ",
+        lblDue: "የማስረከቢያ ቀን", btnPostAsg: "አሳይመንት ልቀቅ", asgListTitle: "የተለቀቁ አሳይመንቶች",
+        notFormTitle: "አዲስ ማስታወቂያ ለጥፍ", lblCategory: "ምድብ", catMeeting: "ስብሰባ (Meeting)",
+        catTutorial: "ቱቶሪያል (Tutorial)", catGeneral: "አጠቃላይ (General)", lblNotTitle: "ርዕስ",
+        lblNotDate: "ቀን", lblNotBody: "መልእክት", btnPostNotice: "ማስታወቂያ ለጥፍ", notListTitle: "ሁሉም ማስታወቂያዎች"
+      },
+      en: {
+        schoolName: "Nefas Mewcha Secondary School",
+        schoolSub: "Digital School Portal • Amharic & English",
+        navHome: "Home", navRecords: "Records", navRegister: "Register",
+        navPenalty: "Penalty Pay", navAssignments: "Assignments", navNotices: "Notices",
+        heroTitle: "Welcome to Nefas Mewcha Secondary School Portal",
+        heroDesc: "Student records, teacher evaluation, online registration, penalty payments, assignments, and announcements.",
+        statStudents: "Students", statTeachers: "Teachers", statAssignments: "Assignments", statNotices: "Notices",
+        latestNotices: "Latest Notices", latestAssignments: "Latest Assignments",
+        studentsListTitle: "Students Directory", searchStudent: "Search by name or ID...", allGrades: "All Grades",
+        thId: "ID", thName: "Name", thGrade: "Grade", thStream: "Stream", thPhone: "Phone",
+        teachersListTitle: "Teacher Evaluation", thTeacher: "Teacher", thSubject: "Subject", thEval: "Score", thRating: "Rating",
+        regTitle: "Online Student Registration", lblFullName: "Full Name", lblGrade: "Grade", lblStream: "Stream",
+        lblPhone: "Phone Number", lblPrevSchool: "Previous School (Optional)", btnRegister: "Register",
+        penTitle: "Penalty Payment Entry", lblStudentName: "Student Name", lblReason: "Reason",
+        lblAmount: "Amount (ETB)", lblMethod: "Payment Method", lblRef: "Reference No.", btnPay: "Record Payment", penHistory: "Recorded Payments",
+        asgFormTitle: "Publish New Assignment", adminLockNote: "Note: Admin password is required to publish assignments.",
+        lblTeacherName: "Teacher Name", lblSubject: "Subject", lblAsgTitle: "Title", lblDesc: "Description",
+        lblDue: "Due Date", btnPostAsg: "Publish Assignment", asgListTitle: "Published Assignments",
+        notFormTitle: "Post New Notice", lblCategory: "Category", catMeeting: "Meeting",
+        catTutorial: "Tutorial", catGeneral: "General", lblNotTitle: "Title",
+        lblNotDate: "Date", lblNotBody: "Message", btnPostNotice: "Post Notice", notListTitle: "All Notices"
+      }
+    };
+
+    let currentLang = "am";
+
+    const defaultStudents = [
+      { id: "NM-2026-001", name: "አበበ ከበደ (Abebe Kebede)", grade: "9", stream: "General", phone: "0911223344" },
+      { id: "NM-2026-002", name: "ትዕግስት ታደሰ (Tigist Tadesse)", grade: "10", stream: "General", phone: "0922334455" },
+      { id: "NM-2026-003", name: "ዳዊት አለሙ (Dawit Alemu)", grade: "11", stream: "Natural Science", phone: "0933445566" },
+      { id: "NM-2026-004", name: "ሰላማዊት ጌታቸው (Selamawit Getachew)", grade: "12", stream: "Social Science", phone: "0944556677" }
+    ];
+
+    const defaultTeachers = [
+      { name: "መምህር ገብረመድህን አስፋው", subject: "Mathematics", score: 94, rating: "Excellent" },
+      { name: "መምህርት አልማዝ ሞላ", subject: "English", score: 91, rating: "Excellent" },
+      { name: "መምህር ዮሐንስ ተስፋዬ", subject: "Physics", score: 87, rating: "Very Good" },
+      { name: "መምህርት ፍቅርተ ኃይሉ", subject: "Chemistry", score: 89, rating: "Very Good" }
+    ];
+
+    const defaultAssignments = [
+      { teacher: "መምህር ገብረመድህን አስፋው", subject: "Mathematics", grade: "9", title: "Set Theory Exercise", desc: "Complete textbook review questions 1–10 on page 24.", due: "2026-12-28" },
+      { teacher: "መምህር ዮሐንስ ተስፋዬ", subject: "Physics", grade: "10", title: "Motion in 2D Lab Report", desc: "Submit the graph and calculation table.", due: "2026-12-30" }
+    ];
+
+    const defaultNotices = [
+      { category: "meeting", title: "የወላጆችና መምህራን ስብሰባ", date: "2026-12-25", body: "በመጪው ሐሙስ ከጠዋቱ 3፡00 ሰዓት በትምህርት ቤቱ አዳራሽ ይካሄዳል።" },
+      { category: "tutorial", title: "የ9ኛ እና 12ኛ ክፍል ቱቶሪያል", date: "2026-12-27", body: "ቅዳሜ ከጠዋቱ 2፡30 ጀምሮ የሂሳብ እና የፊዚክስ ቱቶሪያል ይሰጣል።" }
+    ];
+
+    const loadData = (key, fallback) => JSON.parse(localStorage.getItem(key) || "null") || fallback;
+    const saveData = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+    let students = loadData("nm_students", defaultStudents);
+    let teachers = loadData("nm_teachers", defaultTeachers);
+    let penalties = loadData("nm_penalties", []);
+    let assignments = loadData("nm_assignments", defaultAssignments);
+    let notices = loadData("nm_notices", defaultNotices);
+
+    function updateAdminButton() {
+      const btn = document.getElementById("adminBtn");
+      if (isAdmin) {
+        btn.textContent = currentLang === "am" ? "አድሚን (ውጣ)" : "Admin (Logout)";
+        btn.classList.add("logged-in");
+      } else {
+        btn.textContent = currentLang === "am" ? "አድሚን ግባ" : "Admin Login";
+        btn.classList.remove("logged-in");
+      }
+    }
+
+    function checkAdminLogin() {
+      if (isAdmin) return true;
+      const pass = prompt(
+        currentLang === "am"
+          ? "ይህንን ተግባር ለመፈጸም የአድሚን የይለፍ ቃል ያስገቡ:"
+          : "Enter Admin Password to perform this action:"
+      );
+      if (pass === ADMIN_PASS) {
+        isAdmin = true;
+        updateAdminButton();
+        alert(currentLang === "am" ? "በተሳካ ሁኔታ ገብተዋል!" : "Admin login successful!");
+        return true;
+      } else if (pass !== null) {
+        alert(currentLang === "am" ? "የተሳሳተ የይለፍ ቃል!" : "Incorrect password!");
+      }
+      return false;
+    }
+
+    function showAlert(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 4000);
+    }
+
+    function renderStats() {
+      document.getElementById("statStudents").textContent = students.length;
+      document.getElementById("statTeachers").textContent = teachers.length;
+      document.getElementById("statAssignments").textContent = assignments.length;
+      document.getElementById("statNotices").textContent = notices.length;
+    }
+
+    window.renderStudents = function () {
+      const q = document.getElementById("studentSearch").value.toLowerCase();
+      const g = document.getElementById("gradeFilter").value;
+      const filtered = students.filter(s => {
+        const matchQ = (s.name || "").toLowerCase().includes(q) || (s.id || "").toLowerCase().includes(q);
+        const matchG = g === "all" || s.grade === g;
+        return matchQ && matchG;
+      });
+      document.getElementById("studentTableBody").innerHTML = filtered.map(s => `
+        <tr>
+          <td><strong>${s.id}</strong></td>
+          <td>${s.name}</td>
+          <td>Grade ${s.grade}</td>
+          <td>${s.stream}</td>
+          <td>${s.phone}</td>
+        </tr>
+      `).join("");
+    };
+
+    function renderTeachers() {
+      document.getElementById("teacherTableBody").innerHTML = teachers.map(t => `
+        <tr>
+          <td><strong>${t.name}</strong></td>
+          <td>${t.subject}</td>
+          <td>${t.score} / 100</td>
+          <td><span class="badge badge-tutorial">${t.rating}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderPenalties() {
+      const el = document.getElementById("penaltyList");
+      if (!penalties.length) {
+        el.innerHTML = `<p style="color:#64748b">${currentLang === "am" ? "እስካሁን የተመዘገበ የቅጣት ክፍያ የለም።" : "No penalty payments recorded yet."}</p>`;
+        return;
+      }
+      el.innerHTML = penalties.map(p => `
+        <div class="item-card">
+          <h4>${p.name} (Grade ${p.grade})</h4>
+          <div class="meta">${p.reason} • ${p.method} • Ref: ${p.ref}</div>
+          <span class="badge badge-paid">${p.amount} ETB - Paid</span>
+        </div>
+      `).join("");
+    }
+
+    function renderAssignments() {
+      document.getElementById("assignmentList").innerHTML = assignments.map(a => `
+        <div class="item-card">
+          <h4>${a.title} <small style="color:#0f4c81">(Grade ${a.grade})</small></h4>
+          <div class="meta">${a.subject} • ${a.teacher} • Due: ${a.due}</div>
+          <p>${a.desc}</p>
+        </div>
+      `).join("");
+      document.getElementById("homeAssignments").innerHTML = assignments.slice(0, 2).map(a => `
+        <div class="item-card">
+          <h4>${a.title}</h4>
+          <div class="meta">${a.subject} (Grade ${a.grade}) • Due: ${a.due}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderNotices() {
+      const badgeClass = c => c === "meeting" ? "badge-meeting" : c === "tutorial" ? "badge-tutorial" : "badge-general";
+      document.getElementById("noticeList").innerHTML = notices.map(n => `
+        <div class="item-card">
+          <span class="badge ${badgeClass(n.category)}">${n.category.toUpperCase()}</span>
+          <h4 style="margin-top:6px">${n.title}</h4>
+          <div class="meta">${n.date}</div>
+          <p>${n.body}</p>
+        </div>
+      `).join("");
+      document.getElementById("homeNotices").innerHTML = notices.slice(0, 2).map(n => `
+        <div class="item-card">
+          <span class="badge ${badgeClass(n.category)}">${n.category.toUpperCase()}</span>
+          <h4 style="margin-top:6px">${n.title}</h4>
+          <div class="meta">${n.date}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      updateAdminButton();
+      renderStats();
+      window.renderStudents();
+      renderTeachers();
+      renderPenalties();
+      renderAssignments();
+      renderNotices();
+    }
+
+    if (db) {
+      onSnapshot(query(collection(db, "students"), orderBy("createdAt", "desc")), (snap) => {
+        if (!snap.empty) {
+          students = snap.docs.map(d => d.data());
+          renderStats();
+          window.renderStudents();
+        }
+      });
+      onSnapshot(query(collection(db, "penalties"), orderBy("createdAt", "desc")), (snap) => {
+        penalties = snap.docs.map(d => d.data());
+        renderPenalties();
+      });
+      onSnapshot(query(collection(db, "assignments"), orderBy("createdAt", "desc")), (snap) => {
+        if (!snap.empty) {
+          assignments = snap.docs.map(d => d.data());
+          renderStats();
+          renderAssignments();
+        }
+      });
+      onSnapshot(query(collection(db, "notices"), orderBy("createdAt", "desc")), (snap) => {
+        if (!snap.empty) {
+          notices = snap.docs.map(d => d.data());
+          renderStats();
+          renderNotices();
+        }
+      });
+    }
+
+    window.showTab = function (id, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    };
+
+    window.toggleAdminAuth = function () {
+      if (isAdmin) {
+        isAdmin = false;
+        updateAdminButton();
+        alert(currentLang === "am" ? "ከአድሚን ወጥተዋል።" : "Logged out from admin.");
+        return;
+      }
+      checkAdminLogin();
+    };
+
+    window.toggleLanguage = function () {
+      currentLang = currentLang === "am" ? "en" : "am";
+      document.getElementById("langToggle").textContent = currentLang === "am" ? "English" : "አማርኛ";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (translations[currentLang][k]) el.textContent = translations[currentLang][k];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const k = el.getAttribute("data-i18n-placeholder");
+        if (translations[currentLang][k]) el.placeholder = translations[currentLang][k];
+      });
+      updateAdminButton();
+    };
+
+    window.updatePenaltyAmount = function () {
+      const sel = document.getElementById("penReason");
+      document.getElementById("penAmount").value = sel.options[sel.selectedIndex].getAttribute("data-amount");
+    };
+
+    window.submitRegistration = async function (e) {
+      e.preventDefault();
+      const newId = "NM-2026-" + String(students.length + 1).padStart(3, "0");
+      const rec = {
+        id: newId,
+        name: document.getElementById("regName").value,
+        grade: document.getElementById("regGrade").value,
+        stream: document.getElementById("regStream").value,
+        phone: document.getElementById("regPhone").value,
+        createdAt: Date.now()
+      };
+      if (db) {
+        await addDoc(collection(db, "students"), rec);
+      } else {
+        students.unshift(rec);
+        saveData("nm_students", students);
+        window.renderStudents();
+        renderStats();
+      }
+      e.target.reset();
+      showAlert("regAlert", currentLang === "am"
+        ? `ምዝገባዎ በተሳካ ሁኔታ ተጠናቋል! የተማሪ መታወቂያ ቁጥርዎ: ${newId}`
+        : `Registration successful! Your Student ID is: ${newId}`);
+    };
+
+    window.submitPenalty = async function (e) {
+      e.preventDefault();
+      const rec = {
+        name: document.getElementById("penName").value,
+        grade: document.getElementById("penGrade").value,
+        reason: document.getElementById("penReason").value,
+        amount: document.getElementById("penAmount").value,
+        method: document.getElementById("penMethod").value,
+        ref: document.getElementById("penRef").value,
+        createdAt: Date.now()
+      };
+      if (db) {
+        await addDoc(collection(db, "penalties"), rec);
+      } else {
+        penalties.unshift(rec);
+        saveData("nm_penalties", penalties);
+        renderPenalties();
+      }
+      e.target.reset();
+      showAlert("penAlert", currentLang === "am" ? "የቅጣት ክፍያው በተሳካ ሁኔታ ተመዝግቧል!" : "Penalty payment recorded successfully!");
+    };
+
+    window.submitAssignment = async function (e) {
+      e.preventDefault();
+      if (!checkAdminLogin()) return;
+      const rec = {
+        teacher: document.getElementById("asgTeacher").value,
+        subject: document.getElementById("asgSubject").value,
+        grade: document.getElementById("asgGrade").value,
+        title: document.getElementById("asgTitle").value,
+        desc: document.getElementById("asgDesc").value,
+        due: document.getElementById("asgDue").value,
+        createdAt: Date.now()
+      };
+      if (db) {
+        await addDoc(collection(db, "assignments"), rec);
+      } else {
+        assignments.unshift(rec);
+        saveData("nm_assignments", assignments);
+        renderAssignments();
+        renderStats();
+      }
+      e.target.reset();
+      showAlert("asgAlert", currentLang === "am" ? "አሳይመንቱ በተሳካ ሁኔታ ተለቋል!" : "Assignment published successfully!");
+    };
+
+    window.submitNotice = async function (e) {
+      e.preventDefault();
+      if (!checkAdminLogin()) return;
+      const rec = {
+        category: document.getElementById("notCat").value,
+        title: document.getElementById("notTitle").value,
+        date: document.getElementById("notDate").value,
+        body: document.getElementById("notBody").value,
+        createdAt: Date.now()
+      };
+      if (db) {
+        await addDoc(collection(db, "notices"), rec);
+      } else {
+        notices.unshift(rec);
+        saveData("nm_notices", notices);
+        renderNotices();
+        renderStats();
+      }
+      e.target.reset();
+      showAlert("notAlert", currentLang === "am" ? "ማስታወቂያው በተሳካ ሁኔታ ተለጥፏል!" : "Announcement posted successfully!");
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
+-
