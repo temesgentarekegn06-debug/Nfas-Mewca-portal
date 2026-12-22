@@ -710,49 +710,6 @@ const analytics = getAnalytics(app);"firebaseConfig = {
     renderAll();
   </script>
 
-<section id="penalty-pay" style="margin-top:24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">
-  <h3 style="margin-top:0;">የቅጣት ክፍያ (Penalty Pay)</h3>
-  <p>ክፍያውን ከፈጸሙ በኋላ የማረጋገጫ ዝርዝር (Transaction ID / Screenshot) ለት/ቤቱ ያስገቡ።</p>
-  <ul>
-    <li><strong>Telebirr:</strong> <span id="telebirr-num">[ስልክ/አካውንት ቁጥር ያስገቡ]</span> — <span id="telebirr-name">[የተቀባዩ ስም]</span></li>
-    <li><strong>CBE / ባንክ:</strong> <span id="bank-acc">[የባንክ አካውንት ያስገቡ]</span> — <span id="bank-name">[የተቀባዩ ስም]</span></li>
-  </ul>
-  <form id="penalty-form">
-    <label>የተማሪ ስም / መለያ</label><br>
-    <input type="text" id="pen-student" required style="width:100%;padding:8px;margin:6px 0;"><br>
-    <label>የቅጣት መጠን (ETB)</label><br>
-    <input type="number" id="pen-amount" required style="width:100%;padding:8px;margin:6px 0;"><br>
-    <label>Transaction Ref / የክፍያ ማረጋገጫ</label><br>
-    <input type="text" id="pen-ref" required style="width:100%;padding:8px;margin:6px 0;"><br>
-    <button type="submit" style="padding:10px 16px;background:#0f4c81;color:#fff;border:none;border-radius:8px;">የክፍያ ጥያቄ አስገባ</button>
-  </form>
-  <p id="pen-status" style="margin-top:10px;font-weight:600;"></p>
-</section>
-
-<section id="question-builder" style="margin-top:24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;">
-  <h3 style="margin-top:0;">የመምህር ጥያቄ ማስቀመጫ (Question Bank)</h3>
-  <label>የጥያቄ አይነት (Type)</label>
-  <select id="q-type" style="width:100%;padding:8px;margin:6px 0 12px;">
-    <option value="tf">True / False (እውነት / ሐሰት)</option>
-    <option value="mcq">Choose Best Answer (ምርጫ)</option>
-    <option value="blank">Blank Space (ባዶ ቦታ ሙላ)</option>
-    <option value="short">Short Answer (አጭር መልስ)</option>
-  </select>
-  <label>ጥያቄው (Question)</label>
-  <textarea id="q-text" rows="2" placeholder="ጥያቄውን እዚህ ያስገቡ..." style="width:100%;padding:8px;margin:6px 0 12px;"></textarea>
-  <div id="mcq-fields" style="display:none;margin-bottom:12px;">
-    <input type="text" id="opt-a" placeholder="አማራጭ A" style="width:100%;padding:7px;margin:4px 0;">
-    <input type="text" id="opt-b" placeholder="አማራጭ B" style="width:100%;padding:7px;margin:4px 0;">
-    <input type="text" id="opt-c" placeholder="አማራጭ C" style="width:100%;padding:7px;margin:4px 0;">
-    <input type="text" id="opt-d" placeholder="አማራጭ D" style="width:100%;padding:7px;margin:4px 0;">
-  </div>
-  <label>ትክክለኛ መልስ / Model Answer</label>
-  <input type="text" id="q-answer" placeholder="ለምሳሌ: True / B / Photosynthesis / አጭር ማብራሪያ" style="width:100%;padding:8px;margin:6px 0 12px;">
-  <button type="button" id="add-q-btn" style="padding:10px 16px;background:#0f4c81;color:#fff;border:none;border-radius:8px;cursor:pointer;">+ ጥያቄ ጨምር & አስቀምጥ</button>
-  <p id="q-status" style="margin-top:10px;font-weight:600;"></p>
-  <div id="q-list" style="margin-top:14px;"></div>
-</section>
-
 <script>
 document.getElementById('penalty-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -834,22 +791,6 @@ document.getElementById('add-q-btn')?.addEventListener('click', async () => {
 </script>
 
 
-<section id="student-register" style="margin-top:24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;">
-  <h3 style="margin-top:0;">የተማሪ ምዝገባ (Student Registration)</h3>
-  <form id="reg-form">
-    <label>የተማሪ ሙሉ ስም</label><br>
-    <input type="text" id="reg-name" required style="width:100%;padding:8px;margin:6px 0;"><br>
-    <label>መታወቂያ / Roll No</label><br>
-    <input type="text" id="reg-id" required style="width:100%;padding:8px;margin:6px 0;"><br>
-    <label>ክፍል (Grade / Section)</label><br>
-    <input type="text" id="reg-grade" placeholder="ለምሳሌ: Grade 9A" required style="width:100%;padding:8px;margin:6px 0;"><br>
-    <label>የወላጅ / ተማሪ ስልክ</label><br>
-    <input type="text" id="reg-phone" required style="width:100%;padding:8px;margin:6px 0;"><br>
-    <button type="submit" style="padding:10px 16px;background:#0f766e;color:#fff;border:none;border-radius:8px;">ተመዝገብ (Register)</button>
-  </form>
-  <p id="reg-status" style="margin-top:10px;font-weight:600;"></p>
-</section>
-
 <script>
 document.getElementById('reg-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -873,6 +814,190 @@ document.getElementById('reg-form')?.addEventListener('submit', async (e) => {
   } catch (err) {
     statusEl.textContent = 'ስህተት: ' + err.message;
   }
+});
+</script>
+
+
+<nav id="nm-portal-tabs" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:10px;background:#e2e8f0;border-radius:12px;">
+  <button type="button" class="nm-tab-btn" data-tab="tab-student" style="padding:10px 14px;border:none;border-radius:8px;background:#0f4c81;color:#fff;font-weight:700;cursor:pointer;">የተማሪዎች መመዝገቢያ</button>
+  <button type="button" class="nm-tab-btn" data-tab="tab-teacher" style="padding:10px 14px;border:none;border-radius:8px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;">የመምህራን አሳይመንት & ጥያቄ</button>
+  <button type="button" class="nm-tab-btn" data-tab="tab-notices" style="padding:10px 14px;border:none;border-radius:8px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;">ስብሰባ & ማስታወቂያ</button>
+  <button type="button" class="nm-tab-btn" data-tab="tab-penalty" style="padding:10px 14px;border:none;border-radius:8px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;">ቅጣት ክፍያ</button>
+</nav>
+
+<div id="tab-student" class="nm-tab-panel" style="display:block;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;">
+  <h3 style="margin-top:0;">የተማሪዎች መመዝገቢያ (Student Registration)</h3>
+  <form id="nm-reg-form">
+    <label>ሙሉ ስም</label><br>
+    <input type="text" id="nm-reg-name" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>መታወቂያ / Roll No</label><br>
+    <input type="text" id="nm-reg-id" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>ክፍል (Grade / Section)</label><br>
+    <input type="text" id="nm-reg-grade" placeholder="ለምሳሌ: Grade 9A" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>የወላጅ / ተማሪ ስልክ</label><br>
+    <input type="text" id="nm-reg-phone" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <button type="submit" style="padding:10px 16px;background:#0f766e;color:#fff;border:none;border-radius:8px;">ተመዝገብ</button>
+  </form>
+  <p id="nm-reg-status" style="margin-top:10px;font-weight:600;"></p>
+</div>
+
+<div id="tab-teacher" class="nm-tab-panel" style="display:none;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;">
+  <h3 style="margin-top:0;">የመምህራን ጥያቄ ማስቀመጫ (Question Bank)</h3>
+  <label>የጥያቄ አይነት</label>
+  <select id="nm-q-type" style="width:100%;padding:8px;margin:6px 0 12px;">
+    <option value="tf">True / False (እውነት / ሐሰት)</option>
+    <option value="mcq">Choose Best Answer (ምርጫ)</option>
+    <option value="blank">Blank Space (ባዶ ቦታ ሙላ)</option>
+    <option value="short">Short Answer (አጭር መልስ)</option>
+  </select>
+  <label>ጥያቄው</label>
+  <textarea id="nm-q-text" rows="2" placeholder="ጥያቄውን እዚህ ያስገቡ..." style="width:100%;padding:8px;margin:6px 0 12px;"></textarea>
+  <div id="nm-mcq-fields" style="display:none;margin-bottom:12px;">
+    <input type="text" id="nm-opt-a" placeholder="አማራጭ A" style="width:100%;padding:7px;margin:4px 0;">
+    <input type="text" id="nm-opt-b" placeholder="አማራጭ B" style="width:100%;padding:7px;margin:4px 0;">
+    <input type="text" id="nm-opt-c" placeholder="አማራጭ C" style="width:100%;padding:7px;margin:4px 0;">
+    <input type="text" id="nm-opt-d" placeholder="አማራጭ D" style="width:100%;padding:7px;margin:4px 0;">
+  </div>
+  <label>ትክክለኛ መልስ / Model Answer</label>
+  <input type="text" id="nm-q-answer" style="width:100%;padding:8px;margin:6px 0 12px;">
+  <button type="button" id="nm-add-q-btn" style="padding:10px 16px;background:#0f4c81;color:#fff;border:none;border-radius:8px;">+ ጥያቄ ጨምር & አስቀምጥ</button>
+  <p id="nm-q-status" style="margin-top:10px;font-weight:600;"></p>
+  <div id="nm-q-list" style="margin-top:12px;"></div>
+</div>
+
+<div id="tab-notices" class="nm-tab-panel" style="display:none;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;">
+  <h3 style="margin-top:0;">የወላጅና የመምህራን ስብሰባ / ማስታወቂያ መለጠፊያ</h3>
+  <form id="nm-notice-form">
+    <label>ርዕስ (ለምሳሌ፦ የወላጅ ስብሰባ ጥሪ)</label><br>
+    <input type="text" id="nm-notice-title" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>ቀንና ሰዓት / ቦታ</label><br>
+    <input type="text" id="nm-notice-meta" placeholder="ለምሳሌ፦ ቅዳሜ 3:00 • አዳራሽ" style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>የማስታወቂያ ዝርዝር</label><br>
+    <textarea id="nm-notice-body" rows="3" required style="width:100%;padding:8px;margin:6px 0;"></textarea><br>
+    <button type="submit" style="padding:10px 16px;background:#0f4c81;color:#fff;border:none;border-radius:8px;">ማስታወቂያ ልቀቅ</button>
+  </form>
+  <p id="nm-notice-status" style="margin-top:10px;font-weight:600;"></p>
+  <div id="nm-notice-list" style="margin-top:12px;"></div>
+</div>
+
+<div id="tab-penalty" class="nm-tab-panel" style="display:none;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">
+  <h3 style="margin-top:0;">የቅጣት ክፍያ (Penalty Pay)</h3>
+  <ul>
+    <li><strong>Telebirr:</strong> [ቁጥር ያስገቡ] — [ስም]</li>
+    <li><strong>CBE / ባንክ:</strong> [አካውንት ያስገቡ] — [ስም]</li>
+  </ul>
+  <form id="nm-penalty-form">
+    <label>የተማሪ ስም / መለያ</label><br>
+    <input type="text" id="nm-pen-student" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>የቅጣት መጠን (ETB)</label><br>
+    <input type="number" id="nm-pen-amount" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>Transaction Ref</label><br>
+    <input type="text" id="nm-pen-ref" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <button type="submit" style="padding:10px 16px;background:#0f4c81;color:#fff;border:none;border-radius:8px;">የክፍያ ጥያቄ አስገባ</button>
+  </form>
+  <p id="nm-pen-status" style="margin-top:10px;font-weight:600;"></p>
+</div>
+
+<script>
+document.querySelectorAll('.nm-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.nm-tab-panel').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.nm-tab-btn').forEach(b => {
+      b.style.background = '#fff';
+      b.style.color = '#0f172a';
+    });
+    document.getElementById(target).style.display = 'block';
+    btn.style.background = '#0f4c81';
+    btn.style.color = '#fff';
+  });
+});
+
+const nmQType = document.getElementById('nm-q-type');
+const nmMcq = document.getElementById('nm-mcq-fields');
+const nmQuestions = [];
+nmQType?.addEventListener('change', () => {
+  nmMcq.style.display = nmQType.value === 'mcq' ? 'block' : 'none';
+});
+document.getElementById('nm-add-q-btn')?.addEventListener('click', async () => {
+  const type = nmQType.value;
+  const question = document.getElementById('nm-q-text').value.trim();
+  const answer = document.getElementById('nm-q-answer').value.trim();
+  if (!question || !answer) return;
+  const options = type === 'mcq'
+    ? ['nm-opt-a','nm-opt-b','nm-opt-c','nm-opt-d'].map(id => document.getElementById(id).value.trim()).filter(Boolean)
+    : [];
+  const item = { type, question, options, answer, createdAt: new Date().toISOString() };
+  nmQuestions.push(item);
+  document.getElementById('nm-q-list').innerHTML = nmQuestions.map((q, i) =>
+    `<div style="padding:8px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;"><strong>Q${i+1} [${q.type.toUpperCase()}]:</strong> ${q.question} — <em>${q.answer}</em></div>`
+  ).join('');
+  try {
+    if (window.db && window.addDoc && window.collection) {
+      await window.addDoc(window.collection(window.db, 'teacher_questions'), item);
+      document.getElementById('nm-q-status').textContent = 'በCloud ተቀምጧል።';
+    }
+  } catch (e) { document.getElementById('nm-q-status').textContent = e.message; }
+  document.getElementById('nm-q-text').value = '';
+  document.getElementById('nm-q-answer').value = '';
+});
+
+const nmNotices = [];
+document.getElementById('nm-notice-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const notice = {
+    title: document.getElementById('nm-notice-title').value.trim(),
+    meta: document.getElementById('nm-notice-meta').value.trim(),
+    body: document.getElementById('nm-notice-body').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  nmNotices.unshift(notice);
+  document.getElementById('nm-notice-list').innerHTML = nmNotices.map(n =>
+    `<div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;background:#f8fafc;"><strong>${n.title}</strong> <small>(${n.meta})</small><p style="margin:6px 0 0;">${n.body}</p></div>`
+  ).join('');
+  try {
+    if (window.db && window.addDoc && window.collection) {
+      await window.addDoc(window.collection(window.db, 'announcements'), notice);
+      document.getElementById('nm-notice-status').textContent = 'ማስታወቂያው ተለጥፏል።';
+    }
+  } catch (err) { document.getElementById('nm-notice-status').textContent = err.message; }
+  e.target.reset();
+});
+
+document.getElementById('nm-reg-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    fullName: document.getElementById('nm-reg-name').value.trim(),
+    studentId: document.getElementById('nm-reg-id').value.trim(),
+    grade: document.getElementById('nm-reg-grade').value.trim(),
+    phone: document.getElementById('nm-reg-phone').value.trim(),
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+  try {
+    if (window.db && window.addDoc && window.collection) {
+      await window.addDoc(window.collection(window.db, 'students'), payload);
+      document.getElementById('nm-reg-status').textContent = 'ምዝገባው ተልኳል።';
+    }
+  } catch (err) { document.getElementById('nm-reg-status').textContent = err.message; }
+  e.target.reset();
+});
+
+document.getElementById('nm-penalty-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    student: document.getElementById('nm-pen-student').value.trim(),
+    amount: Number(document.getElementById('nm-pen-amount').value),
+    ref: document.getElementById('nm-pen-ref').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  try {
+    if (window.db && window.addDoc && window.collection) {
+      await window.addDoc(window.collection(window.db, 'penalty_payments'), payload);
+      document.getElementById('nm-pen-status').textContent = 'የክፍያ ጥያቄ ተልኳል።';
+    }
+  } catch (err) { document.getElementById('nm-pen-status').textContent = err.message; }
+  e.target.reset();
 });
 </script>
 
