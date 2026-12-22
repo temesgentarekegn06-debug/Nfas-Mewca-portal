@@ -709,6 +709,130 @@ const analytics = getAnalytics(app);"firebaseConfig = {
 
     renderAll();
   </script>
+
+<section id="penalty-pay" style="margin-top:24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">
+  <h3 style="margin-top:0;">የቅጣት ክፍያ (Penalty Pay)</h3>
+  <p>ክፍያውን ከፈጸሙ በኋላ የማረጋገጫ ዝርዝር (Transaction ID / Screenshot) ለት/ቤቱ ያስገቡ።</p>
+  <ul>
+    <li><strong>Telebirr:</strong> <span id="telebirr-num">[ስልክ/አካውንት ቁጥር ያስገቡ]</span> — <span id="telebirr-name">[የተቀባዩ ስም]</span></li>
+    <li><strong>CBE / ባንክ:</strong> <span id="bank-acc">[የባንክ አካውንት ያስገቡ]</span> — <span id="bank-name">[የተቀባዩ ስም]</span></li>
+  </ul>
+  <form id="penalty-form">
+    <label>የተማሪ ስም / መለያ</label><br>
+    <input type="text" id="pen-student" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>የቅጣት መጠን (ETB)</label><br>
+    <input type="number" id="pen-amount" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>Transaction Ref / የክፍያ ማረጋገጫ</label><br>
+    <input type="text" id="pen-ref" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <button type="submit" style="padding:10px 16px;background:#0f4c81;color:#fff;border:none;border-radius:8px;">የክፍያ ጥያቄ አስገባ</button>
+  </form>
+  <p id="pen-status" style="margin-top:10px;font-weight:600;"></p>
+</section>
+
+<section id="question-builder" style="margin-top:24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;">
+  <h3 style="margin-top:0;">የመምህር ጥያቄ ማስቀመጫ (Question Bank)</h3>
+  <label>የጥያቄ አይነት (Type)</label>
+  <select id="q-type" style="width:100%;padding:8px;margin:6px 0 12px;">
+    <option value="tf">True / False (እውነት / ሐሰት)</option>
+    <option value="mcq">Choose Best Answer (ምርጫ)</option>
+    <option value="blank">Blank Space (ባዶ ቦታ ሙላ)</option>
+    <option value="short">Short Answer (አጭር መልስ)</option>
+  </select>
+  <label>ጥያቄው (Question)</label>
+  <textarea id="q-text" rows="2" placeholder="ጥያቄውን እዚህ ያስገቡ..." style="width:100%;padding:8px;margin:6px 0 12px;"></textarea>
+  <div id="mcq-fields" style="display:none;margin-bottom:12px;">
+    <input type="text" id="opt-a" placeholder="አማራጭ A" style="width:100%;padding:7px;margin:4px 0;">
+    <input type="text" id="opt-b" placeholder="አማራጭ B" style="width:100%;padding:7px;margin:4px 0;">
+    <input type="text" id="opt-c" placeholder="አማራጭ C" style="width:100%;padding:7px;margin:4px 0;">
+    <input type="text" id="opt-d" placeholder="አማራጭ D" style="width:100%;padding:7px;margin:4px 0;">
+  </div>
+  <label>ትክክለኛ መልስ / Model Answer</label>
+  <input type="text" id="q-answer" placeholder="ለምሳሌ: True / B / Photosynthesis / አጭር ማብራሪያ" style="width:100%;padding:8px;margin:6px 0 12px;">
+  <button type="button" id="add-q-btn" style="padding:10px 16px;background:#0f4c81;color:#fff;border:none;border-radius:8px;cursor:pointer;">+ ጥያቄ ጨምር & አስቀምጥ</button>
+  <p id="q-status" style="margin-top:10px;font-weight:600;"></p>
+  <div id="q-list" style="margin-top:14px;"></div>
+</section>
+
+<script>
+document.getElementById('penalty-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const statusEl = document.getElementById('pen-status');
+  const payload = {
+    student: document.getElementById('pen-student').value.trim(),
+    amount: Number(document.getElementById('pen-amount').value),
+    ref: document.getElementById('pen-ref').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  try {
+    if (window.db && window.addDoc && window.collection) {
+      await window.addDoc(window.collection(window.db, 'penalty_payments'), payload);
+      statusEl.textContent = 'የክፍያ ጥያቄ ተልኳል (Saved to Cloud).';
+    } else {
+      statusEl.textContent = 'Firebase db ገና አልተገናኘም፤ ስክሪፕቱን ያረጋግጡ።';
+    }
+  } catch (err) {
+    statusEl.textContent = 'ስህተት አጋጥሟል: ' + err.message;
+  }
+});
+
+const qTypeEl = document.getElementById('q-type');
+const mcqFieldsEl = document.getElementById('mcq-fields');
+const qListEl = document.getElementById('q-list');
+const qStatusEl = document.getElementById('q-status');
+const savedQuestions = [];
+
+function toggleMcqFields() {
+  if (mcqFieldsEl && qTypeEl) {
+    mcqFieldsEl.style.display = qTypeEl.value === 'mcq' ? 'block' : 'none';
+  }
+}
+qTypeEl?.addEventListener('change', toggleMcqFields);
+toggleMcqFields();
+
+function renderQuestions() {
+  if (!qListEl) return;
+  qListEl.innerHTML = savedQuestions.map((q, i) => `
+    <div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;background:#f8fafc;">
+      <strong>Q${i + 1} [${q.type.toUpperCase()}]:</strong> ${q.question}
+      ${q.options?.length ? `<div style="font-size:13px;margin-top:4px;">Options: ${q.options.join(' | ')}</div>` : ''}
+      <div style="font-size:13px;color:#0f766e;margin-top:4px;">Answer: ${q.answer}</div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('add-q-btn')?.addEventListener('click', async () => {
+  const type = qTypeEl.value;
+  const question = document.getElementById('q-text').value.trim();
+  const answer = document.getElementById('q-answer').value.trim();
+  if (!question || !answer) {
+    qStatusEl.textContent = 'እባክዎ ጥያቄውን እና መልሱን ያስገቡ።';
+    return;
+  }
+  const options = type === 'mcq'
+    ? ['opt-a', 'opt-b', 'opt-c', 'opt-d'].map(id => document.getElementById(id).value.trim()).filter(Boolean)
+    : [];
+  const item = { type, question, options, answer, createdAt: new Date().toISOString() };
+  savedQuestions.push(item);
+  renderQuestions();
+  try {
+    if (window.db && window.addDoc && window.collection) {
+      await window.addDoc(window.collection(window.db, 'teacher_questions'), item);
+      qStatusEl.textContent = 'ጥያቄው ተቀምጧል (Saved to Cloud).';
+    } else {
+      qStatusEl.textContent = 'በዝርዝሩ ተጨምሯል (Firebase db ካለ በራስ-ሰር ይቀመጣል).';
+    }
+  } catch (err) {
+    qStatusEl.textContent = 'Cloud ላይ ማስቀመጥ አልተቻለም: ' + err.message;
+  }
+  document.getElementById('q-text').value = '';
+  document.getElementById('q-answer').value = '';
+  ['opt-a', 'opt-b', 'opt-c', 'opt-d'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+});
+</script>
+
 </body>
 </html>
 <!DOCTYPE html>
