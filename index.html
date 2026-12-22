@@ -833,6 +833,49 @@ document.getElementById('add-q-btn')?.addEventListener('click', async () => {
 });
 </script>
 
+
+<section id="student-register" style="margin-top:24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;">
+  <h3 style="margin-top:0;">የተማሪ ምዝገባ (Student Registration)</h3>
+  <form id="reg-form">
+    <label>የተማሪ ሙሉ ስም</label><br>
+    <input type="text" id="reg-name" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>መታወቂያ / Roll No</label><br>
+    <input type="text" id="reg-id" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>ክፍል (Grade / Section)</label><br>
+    <input type="text" id="reg-grade" placeholder="ለምሳሌ: Grade 9A" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <label>የወላጅ / ተማሪ ስልክ</label><br>
+    <input type="text" id="reg-phone" required style="width:100%;padding:8px;margin:6px 0;"><br>
+    <button type="submit" style="padding:10px 16px;background:#0f766e;color:#fff;border:none;border-radius:8px;">ተመዝገብ (Register)</button>
+  </form>
+  <p id="reg-status" style="margin-top:10px;font-weight:600;"></p>
+</section>
+
+<script>
+document.getElementById('reg-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const statusEl = document.getElementById('reg-status');
+  const student = {
+    fullName: document.getElementById('reg-name').value.trim(),
+    studentId: document.getElementById('reg-id').value.trim(),
+    grade: document.getElementById('reg-grade').value.trim(),
+    phone: document.getElementById('reg-phone').value.trim(),
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+  try {
+    if (window.db && window.addDoc && window.collection) {
+      await window.addDoc(window.collection(window.db, 'students'), student);
+      statusEl.textContent = 'ምዝገባው ተልኳል (Pending Approval).';
+      e.target.reset();
+    } else {
+      statusEl.textContent = 'Firebase db ገና አልተገናኘም።';
+    }
+  } catch (err) {
+    statusEl.textContent = 'ስህተት: ' + err.message;
+  }
+});
+</script>
+
 </body>
 </html>
 <!DOCTYPE html>
